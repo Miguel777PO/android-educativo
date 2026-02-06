@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>🎓 Constructor de App Android - Aprende Android</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              crimson: "#DC143C",
+              androidblue: "#3DDC84",
+              androidgray: "#A4B4BE",
+              darkbg: "#0F172A",
+              darkcard: "#1E293B",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+        color: #e2e8f0;
+        overflow-x: hidden;
+      }
+
+      .component-card {
+        transition: all 0.3s;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .component-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(220, 20, 60, 0.2);
+      }
+
+      .component-card.selected {
+        border-color: #dc143c !important;
+        background-color: rgba(220, 20, 60, 0.1) !important;
+        transform: scale(1.02);
+      }
+
+      .drop-zone {
+        min-height: 50px;
+        border: 2px dashed #4b5563;
+        border-radius: 12px;
+        transition: all 0.3s;
+        padding: 12px;
+      }
+
+      .drop-zone.drag-over {
+        border-color: #dc143c;
+        background-color: rgba(220, 20, 60, 0.08);
+      }
+
+      .drop-zone.correct {
+        border-color: #10b981;
+        background-color: rgba(16, 185, 129, 0.1);
+      }
+
+      .component-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .badge-activity {
+        background-color: #3b82f6;
+        color: white;
+      }
+      .badge-service {
+        background-color: #8b5cf6;
+        color: white;
+      }
+      .badge-layout {
+        background-color: #f59e0b;
+        color: white;
+      }
+      .badge-values {
+        background-color: #10b981;
+        color: white;
+      }
+      .badge-manifest {
+        background-color: #ef4444;
+        color: white;
+      }
+
+      .info-panel {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease-out;
+      }
+
+      .info-panel.open {
+        max-height: 1000px;
+        transition: max-height 0.4s ease-in;
+      }
+
+      .tab-active {
+        background-color: rgba(220, 20, 60, 0.2);
+        border-bottom: 3px solid #dc143c;
+        font-weight: 600;
+      }
+
+      .scroll-smooth {
+        scroll-behavior: smooth;
+      }
+
+      @media (max-width: 640px) {
+        .text-4xl {
+          font-size: 2rem;
+        }
+        .text-3xl {
+          font-size: 1.5rem;
+        }
+        .text-2xl {
+          font-size: 1.25rem;
+        }
+        .text-xl {
+          font-size: 1.1rem;
+        }
+
+        .p-6 {
+          padding: 1rem;
+        }
+        .p-4 {
+          padding: 0.75rem;
+        }
+        .p-3 {
+          padding: 0.5rem;
+        }
+
+        .grid-cols-5 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .grid-cols-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .component-card {
+          padding: 0.75rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-darkbg to-gray-900 text-white min-h-screen py-3 px-2 scroll-smooth"
+  >
+    <div class="max-w-2xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">📱</div>
+        <h1
+          class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-crimson to-androidblue"
+        >
+          Constructor de App Android
+        </h1>
+        <p class="text-gray-300 mt-1 text-sm">
+          Aprende la estructura de una app Android mientras juegas
+        </p>
+      </div>
+
+      <!-- Tabs de navegación -->
+      <div
+        class="bg-darkcard rounded-xl p-2 mb-4 shadow-lg border border-gray-700"
+      >
+        <div class="flex justify-around">
+          <button
+            onclick="switchTab('game')"
+            id="tab-game"
+            class="tab-active py-2 px-3 rounded-lg text-sm w-full transition"
+          >
+            🎮 Juego
+          </button>
+          <button
+            onclick="switchTab('learn')"
+            id="tab-learn"
+            class="py-2 px-3 rounded-lg text-sm w-full transition"
+          >
+            📚 Aprender
+          </button>
+          <button
+            onclick="switchTab('info')"
+            id="tab-info"
+            class="py-2 px-3 rounded-lg text-sm w-full transition"
+          >
+            ℹ️ Info
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== PESTAÑA JUEGO ==================== -->
+      <div id="game-tab" class="space-y-4">
+        <!-- Componentes para seleccionar -->
+        <div
+          class="bg-darkcard rounded-2xl p-3 shadow-xl border border-crimson"
+        >
+          <h2
+            class="text-lg font-bold text-crimson mb-3 flex items-center gap-2"
+          >
+            <div>📦</div>
+            Selecciona un componente
+          </h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+            <div
+              class="component-card bg-blue-900/50 p-3 rounded-xl text-center border border-blue-600"
+              data-type="activity"
+              onclick="selectComponent('activity', this)"
+            >
+              <div class="text-2xl mb-1">🖼️</div>
+              <div class="font-medium text-xs truncate">Activity</div>
+            </div>
+            <div
+              class="component-card bg-purple-900/50 p-3 rounded-xl text-center border border-purple-600"
+              data-type="service"
+              onclick="selectComponent('service', this)"
+            >
+              <div class="text-2xl mb-1">🎵</div>
+              <div class="font-medium text-xs truncate">Service</div>
+            </div>
+            <div
+              class="component-card bg-amber-900/50 p-3 rounded-xl text-center border border-amber-600"
+              data-type="layout"
+              onclick="selectComponent('layout', this)"
+            >
+              <div class="text-2xl mb-1">📐</div>
+              <div class="font-medium text-xs truncate">Layout</div>
+            </div>
+            <div
+              class="component-card bg-green-900/50 p-3 rounded-xl text-center border border-green-600"
+              data-type="values"
+              onclick="selectComponent('values', this)"
+            >
+              <div class="text-2xl mb-1">🎨</div>
+              <div class="font-medium text-xs truncate">Values</div>
+            </div>
+            <div
+              class="component-card bg-red-900/50 p-3 rounded-xl text-center border border-red-600"
+              data-type="manifest"
+              onclick="selectComponent('manifest', this)"
+            >
+              <div class="text-2xl mb-1">📋</div>
+              <div class="font-medium text-xs truncate">Manifest</div>
+            </div>
+          </div>
+
+          <!-- Componente seleccionado -->
+          <div
+            id="selected-info"
+            class="mt-3 p-3 bg-gray-800/50 rounded-lg hidden"
+          >
+            <div class="flex items-center gap-2">
+              <div id="selected-icon" class="text-2xl"></div>
+              <div>
+                <div class="font-bold" id="selected-name"></div>
+                <div class="text-xs text-gray-400" id="selected-desc"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estructura del proyecto -->
+        <div
+          class="bg-darkcard rounded-2xl p-3 shadow-xl border border-gray-700"
+        >
+          <h2
+            class="text-lg font-bold text-androidblue mb-3 flex items-center gap-2"
+          >
+            <div>🏗️</div>
+            Estructura del proyecto
+          </h2>
+
+          <!-- AndroidManifest.xml -->
+          <div
+            class="drop-zone p-3 rounded-xl bg-gray-900/30 mb-3"
+            data-target="manifest"
+            id="zone-manifest"
+            onclick="placeComponent('manifest')"
+          >
+            <div class="flex items-center gap-2">
+              <div class="text-xl">📋</div>
+              <div class="flex-1">
+                <div class="font-bold text-red-400 text-sm">
+                  AndroidManifest.xml
+                </div>
+                <div class="text-gray-400 text-xs">
+                  Define permisos y componentes
+                </div>
+              </div>
+              <div
+                class="text-xs bg-red-900/50 px-2 py-1 rounded"
+                id="slot-manifest-count"
+              >
+                0/1
+              </div>
+            </div>
+            <div id="slot-manifest" class="mt-2 flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- Carpeta java/ -->
+          <div
+            class="drop-zone p-3 rounded-xl bg-gray-900/30 mb-3"
+            data-target="activity"
+            id="zone-activity"
+            onclick="placeComponent('activity')"
+          >
+            <div class="flex items-center gap-2">
+              <div class="text-xl">📁</div>
+              <div class="flex-1">
+                <div class="font-bold text-blue-400 text-sm">
+                  app/java/com/ejemplo/
+                </div>
+                <div class="text-gray-400 text-xs">
+                  Código fuente (Activities, Services)
+                </div>
+              </div>
+              <div
+                class="text-xs bg-blue-900/50 px-2 py-1 rounded"
+                id="slot-activity-count"
+              >
+                0/2
+              </div>
+            </div>
+            <div id="slot-activity" class="mt-2 flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- Carpeta res/layout/ -->
+          <div
+            class="drop-zone p-3 rounded-xl bg-gray-900/30 mb-3"
+            data-target="layout"
+            id="zone-layout"
+            onclick="placeComponent('layout')"
+          >
+            <div class="flex items-center gap-2">
+              <div class="text-xl">📐</div>
+              <div class="flex-1">
+                <div class="font-bold text-amber-400 text-sm">
+                  app/res/layout/
+                </div>
+                <div class="text-gray-400 text-xs">
+                  Archivos XML de interfaz
+                </div>
+              </div>
+              <div
+                class="text-xs bg-amber-900/50 px-2 py-1 rounded"
+                id="slot-layout-count"
+              >
+                0/1
+              </div>
+            </div>
+            <div id="slot-layout" class="mt-2 flex flex-wrap gap-1"></div>
+          </div>
+
+          <!-- Carpeta res/values/ -->
+          <div
+            class="drop-zone p-3 rounded-xl bg-gray-900/30 mb-3"
+            data-target="values"
+            id="zone-values"
+            onclick="placeComponent('values')"
+          >
+            <div class="flex items-center gap-2">
+              <div class="text-xl">🎨</div>
+              <div class="flex-1">
+                <div class="font-bold text-green-400 text-sm">
+                  app/res/values/
+                </div>
+                <div class="text-gray-400 text-xs">
+                  Strings, colores, dimensiones
+                </div>
+              </div>
+              <div
+                class="text-xs bg-green-900/50 px-2 py-1 rounded"
+                id="slot-values-count"
+              >
+                0/1
+              </div>
+            </div>
+            <div id="slot-values" class="mt-2 flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Botones de control -->
+        <div class="bg-darkcard rounded-2xl p-3 shadow-lg">
+          <div class="flex flex-col gap-2">
+            <button
+              id="check-btn"
+              class="bg-crimson hover:bg-red-700 text-white font-bold py-3 rounded-xl transition transform active:scale-95 w-full"
+            >
+              ✅ Verificar estructura
+            </button>
+            <button
+              id="reset-btn"
+              class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-xl transition w-full"
+            >
+              ♻️ Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Resultado -->
+        <div
+          id="result"
+          class="bg-darkcard rounded-2xl p-4 text-center hidden"
+        ></div>
+      </div>
+
+      <!-- ==================== PESTAÑA APRENDER ==================== -->
+      <div id="learn-tab" class="hidden space-y-4">
+        <!-- Sección 1: ¿Qué es Android? -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-crimson"
+        >
+          <h3
+            class="text-lg font-bold text-crimson mb-2 flex items-center gap-2"
+          >
+            <div>🤖</div>
+            ¿Qué es Android?
+          </h3>
+          <p class="text-sm text-gray-300 leading-relaxed">
+            Android es un sistema operativo creado por Google que usan la
+            mayoría de los teléfonos inteligentes. Funciona como el "cerebro"
+            del celular: permite usar aplicaciones, conectarse a internet y
+            personalizar el dispositivo.
+          </p>
+          <p class="text-xs text-gray-400 mt-2">
+            <strong>Importante:</strong> Android no es un solo sistema, tiene
+            muchas versiones.
+          </p>
+        </div>
+
+        <!-- Sección 2: Versiones de Android -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-androidblue"
+        >
+          <h3
+            class="text-lg font-bold text-androidblue mb-2 flex items-center gap-2"
+          >
+            <div>🔄</div>
+            Versiones de Android
+          </h3>
+          <p class="text-sm text-gray-300 mb-3">
+            Las versiones de Android son actualizaciones que se lanzan con el
+            paso del tiempo. Cada versión mejora:
+          </p>
+          <ul class="text-xs text-gray-300 space-y-1 list-disc pl-5">
+            <li>La seguridad</li>
+            <li>El rendimiento</li>
+            <li>El diseño</li>
+            <li>Las funciones del sistema</li>
+          </ul>
+          <p class="text-xs text-gray-400 mt-2">
+            <strong>Antes</strong> se identificaban con nombres de dulces y
+            <strong>ahora</strong> solo con números.
+          </p>
+        </div>
+
+        <!-- Sección 3: Principales versiones -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-amber-500"
+        >
+          <h3 class="text-lg font-bold text-amber-500 mb-2">
+            📱 Principales versiones
+          </h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 6</strong><br />
+              <span class="text-gray-400"
+                >Marshmallow - Mejor control de permisos</span
+              >
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 7</strong><br />
+              <span class="text-gray-400">Nougat - Pantalla dividida</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 8</strong><br />
+              <span class="text-gray-400">Oreo - Mayor rapidez</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 9</strong><br />
+              <span class="text-gray-400">Pie - Uso de IA</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 10</strong><br />
+              <span class="text-gray-400">Modo oscuro y privacidad</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 11</strong><br />
+              <span class="text-gray-400">Mejor manejo de notificaciones</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 12</strong><br />
+              <span class="text-gray-400">Diseño personalizable</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 13</strong><br />
+              <span class="text-gray-400">Mayor seguridad</span>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-blue-300">Android 14</strong><br />
+              <span class="text-gray-400">Mejor rendimiento y protección</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 4: Fragmentación -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-purple-500"
+        >
+          <h3
+            class="text-lg font-bold text-purple-500 mb-2 flex items-center gap-2"
+          >
+            <div>🧩</div>
+            ¿Qué es la fragmentación?
+          </h3>
+          <p class="text-sm text-gray-300 mb-3">
+            La fragmentación ocurre cuando muchos celulares Android usan
+            versiones diferentes del sistema operativo al mismo tiempo.
+          </p>
+          <p class="text-xs text-gray-400 mb-3">
+            <strong>Ejemplo:</strong> En un mismo salón puede haber:
+          </p>
+          <ul class="text-xs text-gray-300 space-y-1 list-disc pl-5">
+            <li>Un celular Samsung con Android 14</li>
+            <li>Un Xiaomi con Android 12</li>
+            <li>Un Motorola con Android 10</li>
+          </ul>
+          <p class="text-xs text-gray-400 mt-2">
+            Todos son Android, pero tienen funciones distintas y algunas apps
+            funcionan mejor en unos que en otros.
+          </p>
+        </div>
+
+        <!-- Sección 5: Componentes de una app -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-green-500"
+        >
+          <h3
+            class="text-lg font-bold text-green-500 mb-2 flex items-center gap-2"
+          >
+            <div>⚙️</div>
+            Componentes de una app Android
+          </h3>
+          <div class="space-y-3 mt-3">
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">🖼️</div>
+                <div>
+                  <strong class="text-blue-300"
+                    >Activities (Actividades)</strong
+                  >
+                  <p class="text-xs text-gray-400 mt-1">
+                    Representa una pantalla con interfaz de usuario. Es el punto
+                    de entrada para la interacción del usuario. Gestionan el
+                    ciclo de vida (onCreate, onStart, onResume, onPause, onStop,
+                    onDestroy).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">🎵</div>
+                <div>
+                  <strong class="text-purple-300">Services (Servicios)</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Componente que ejecuta operaciones en segundo plano sin
+                    interfaz de usuario. Continúa ejecutándose incluso si el
+                    usuario cambia a otra app.
+                  </p>
+                  <p class="text-xs text-amber-300 mt-1">
+                    <strong>Ejemplos:</strong> Spotify (música), Google Maps
+                    (GPS), Dropbox (sincronización)
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">📡</div>
+                <div>
+                  <strong class="text-amber-300">Broadcast Receivers</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Permiten a la app reaccionar a mensajes del sistema o de
+                    otras aplicaciones (ej: batería baja, modo avión).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">📊</div>
+                <div>
+                  <strong class="text-green-300">Content Providers</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Gestionan el acceso a datos compartidos entre aplicaciones
+                    (ej: lista de contactos).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 6: Estructura del proyecto -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-cyan-500"
+        >
+          <h3
+            class="text-lg font-bold text-cyan-500 mb-2 flex items-center gap-2"
+          >
+            <div>📂</div>
+            Estructura de un proyecto Android
+          </h3>
+          <div class="space-y-3 mt-3">
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">📋</div>
+                <div>
+                  <strong class="text-red-300">AndroidManifest.xml</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Es el archivo más importante. Define: nombre del paquete,
+                    componentes (Activities, Services), permisos (cámara,
+                    internet, GPS), icono, nombre y tema visual, y la Activity
+                    principal.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">💻</div>
+                <div>
+                  <strong class="text-blue-300"
+                    >Carpeta java/ (o kotlin)</strong
+                  >
+                  <p class="text-xs text-gray-400 mt-1">
+                    Contiene los archivos de código fuente. Se organiza mediante
+                    paquetes (ej: com.empresa.myapp).
+                  </p>
+                  <ul
+                    class="text-xs text-gray-300 mt-2 space-y-1 list-disc pl-5"
+                  >
+                    <li>
+                      <strong>Activities:</strong> Controlan la interfaz y
+                      lógica
+                    </li>
+                    <li>
+                      <strong>Models/Data:</strong> Clases para manejo de datos
+                    </li>
+                    <li>
+                      <strong>Adapters/Utilities:</strong> Clases auxiliares
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">🎨</div>
+                <div>
+                  <strong class="text-green-300"
+                    >Carpeta res/ (Resources)</strong
+                  >
+                  <p class="text-xs text-gray-400 mt-1">
+                    Almacena todos los recursos no-ejecutables:
+                  </p>
+                  <ul
+                    class="text-xs text-gray-300 mt-2 space-y-1 list-disc pl-5"
+                  >
+                    <li>
+                      <strong>layout/:</strong> Archivos XML de diseño de
+                      pantallas
+                    </li>
+                    <li>
+                      <strong>drawable/:</strong> Imágenes y gráficos
+                      vectoriales
+                    </li>
+                    <li>
+                      <strong>values/:</strong> Textos, colores, dimensiones,
+                      estilos
+                    </li>
+                    <li>
+                      <strong>mipmap/:</strong> Iconos en diferentes densidades
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 7: Gradle -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-orange-500"
+        >
+          <h3
+            class="text-lg font-bold text-orange-500 mb-2 flex items-center gap-2"
+          >
+            <div>⚙️</div>
+            Sistema de construcción (Gradle)
+          </h3>
+          <p class="text-sm text-gray-300 mb-3">
+            Android utiliza Gradle para compilar el código y generar el archivo
+            ejecutable (.APK o .AAB).
+          </p>
+          <div class="space-y-2">
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-amber-300"
+                >build.gradle (Project level)</strong
+              >
+              <p class="text-xs text-gray-400 mt-1">
+                Configuraciones globales que afectan a todos los módulos.
+              </p>
+            </div>
+            <div class="bg-gray-800/50 p-2 rounded-lg">
+              <strong class="text-amber-300"
+                >build.gradle (Module level)</strong
+              >
+              <p class="text-xs text-gray-400 mt-1">
+                Define: applicationId (identificador único), minSdkVersion
+                (versión mínima requerida), targetSdkVersion (versión para la
+                que se diseñó), y Dependencies (librerías externas como
+                Retrofit, Glide).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 8: Recursos externos -->
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-pink-500"
+        >
+          <h3
+            class="text-lg font-bold text-pink-500 mb-2 flex items-center gap-2"
+          >
+            <div>🖼️</div>
+            Recursos externos
+          </h3>
+          <div class="space-y-3 mt-3">
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">📱</div>
+                <div>
+                  <strong class="text-amber-300">Recursos de Layout</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Archivos XML que definen la estructura visual de una
+                    pantalla. Separan completamente el diseño de la lógica de
+                    programación.
+                  </p>
+                  <p class="text-xs text-gray-300 mt-1">
+                    <strong>Ventajas:</strong> Identificación y estructura,
+                    separación de responsabilidades, adaptabilidad
+                    multi-dispositivo, reusabilidad, accesibilidad.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-800/50 p-3 rounded-lg">
+              <div class="flex items-start gap-2">
+                <div class="text-xl mt-1">🎨</div>
+                <div>
+                  <strong class="text-green-300">Recursos de Values</strong>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Archivos XML que definen constantes simples:
+                  </p>
+                  <ul
+                    class="text-xs text-gray-300 mt-2 space-y-1 list-disc pl-5"
+                  >
+                    <li>
+                      <strong>Strings:</strong> Todos los textos que ve el
+                      usuario (fundamental para traducir)
+                    </li>
+                    <li>
+                      <strong>Colors:</strong> Paleta de colores de la app
+                    </li>
+                    <li>
+                      <strong>Dimens:</strong> Tamaños, márgenes y paddings
+                    </li>
+                    <li>
+                      <strong>Styles & Themes:</strong> Conjuntos de atributos
+                      de apariencia
+                    </li>
+                  </ul>
+                  <p class="text-xs text-gray-300 mt-2">
+                    <strong>Ventajas:</strong> Cambios centralizados,
+                    internacionalización fácil, consistencia visual,
+                    mantenibilidad.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PESTAÑA INFO ==================== -->
+      <div id="info-tab" class="hidden space-y-4">
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-crimson"
+        >
+          <h3 class="text-lg font-bold text-crimson mb-3">🎮 Cómo jugar</h3>
+          <ol class="text-sm text-gray-300 space-y-3">
+            <li class="flex items-start gap-2">
+              <div
+                class="bg-crimson text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-1"
+              >
+                1
+              </div>
+              <div>
+                <strong>Selecciona un componente</strong> de la lista superior
+                (Activity, Service, Layout, Values o Manifest).
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <div
+                class="bg-crimson text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-1"
+              >
+                2
+              </div>
+              <div>
+                <strong>Toca la zona</strong> donde crees que debe ir ese
+                componente en la estructura del proyecto.
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <div
+                class="bg-crimson text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-1"
+              >
+                3
+              </div>
+              <div>
+                <strong>Repite</strong> hasta colocar todos los componentes
+                correctamente.
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <div
+                class="bg-crimson text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-xs font-bold mt-1"
+              >
+                4
+              </div>
+              <div>
+                <strong>Presiona "Verificar estructura"</strong> para ver tu
+                resultado.
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-androidblue"
+        >
+          <h3 class="text-lg font-bold text-androidblue mb-3">
+            🎯 Objetivo del juego
+          </h3>
+          <p class="text-sm text-gray-300">
+            Aprender la estructura correcta de un proyecto Android:
+          </p>
+          <ul class="text-sm text-gray-300 mt-3 space-y-2 list-disc pl-5">
+            <li><strong>AndroidManifest.xml</strong> va solo (1 componente)</li>
+            <li>
+              <strong>Activities y Services</strong> van en la carpeta java/ (2
+              componentes)
+            </li>
+            <li>
+              <strong>Layouts XML</strong> van en res/layout/ (1 componente)
+            </li>
+            <li>
+              <strong>Strings, Colors, Values</strong> van en res/values/ (1
+              componente)
+            </li>
+          </ul>
+        </div>
+
+        <div
+          class="bg-darkcard rounded-2xl p-4 shadow-lg border-l-4 border-green-500"
+        >
+          <h3 class="text-lg font-bold text-green-500 mb-3">💡 Consejos</h3>
+          <ul class="text-sm text-gray-300 space-y-2 list-disc pl-5">
+            <li>
+              Lee la descripción de cada zona antes de colocar componentes
+            </li>
+            <li>Si te equivocas, usa el botón "Reiniciar"</li>
+            <li>Explora la pestaña "Aprender" para estudiar antes de jugar</li>
+            <li>¡Practica varias veces para memorizar la estructura!</li>
+          </ul>
+        </div>
+
+        <div class="bg-darkcard rounded-2xl p-4 text-center">
+          <p class="text-xs text-gray-400">
+            Desarrollado para la exposición de Android<br />
+            <strong>Miguel Alejandro Chávez Gonzaga</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Variables globales
+      let selectedComponent = null;
+      let componentCounts = {
+        manifest: 0,
+        activity: 0,
+        layout: 0,
+        values: 0,
+      };
+
+      const maxCounts = {
+        manifest: 1,
+        activity: 2,
+        layout: 1,
+        values: 1,
+      };
+
+      const componentInfo = {
+        activity: {
+          icon: "🖼️",
+          name: "Activity",
+          desc: "Pantalla con interfaz de usuario",
+        },
+        service: {
+          icon: "🎵",
+          name: "Service",
+          desc: "Ejecuta en segundo plano",
+        },
+        layout: { icon: "📐", name: "Layout XML", desc: "Diseño de interfaz" },
+        values: {
+          icon: "🎨",
+          name: "Strings/Colors",
+          desc: "Recursos de texto y colores",
+        },
+        manifest: {
+          icon: "📋",
+          name: "AndroidManifest.xml",
+          desc: "Define permisos y componentes",
+        },
+      };
+
+      // Cambiar pestañas
+      function switchTab(tab) {
+        // Ocultar todas las pestañas
+        document.getElementById("game-tab").classList.add("hidden");
+        document.getElementById("learn-tab").classList.add("hidden");
+        document.getElementById("info-tab").classList.add("hidden");
+
+        // Remover clase activa de todos los tabs
+        document.getElementById("tab-game").classList.remove("tab-active");
+        document.getElementById("tab-learn").classList.remove("tab-active");
+        document.getElementById("tab-info").classList.remove("tab-active");
+
+        // Mostrar pestaña seleccionada y activar botón
+        document.getElementById(tab + "-tab").classList.remove("hidden");
+        document.getElementById("tab-" + tab).classList.add("tab-active");
+      }
+
+      // Seleccionar componente
+      function selectComponent(type, element) {
+        // Remover selección anterior
+        document.querySelectorAll(".component-card").forEach((card) => {
+          card.classList.remove("selected");
+        });
+
+        // Marcar como seleccionado
+        element.classList.add("selected");
+        selectedComponent = type;
+
+        // Mostrar información del componente seleccionado
+        const infoDiv = document.getElementById("selected-info");
+        const iconDiv = document.getElementById("selected-icon");
+        const nameDiv = document.getElementById("selected-name");
+        const descDiv = document.getElementById("selected-desc");
+
+        infoDiv.classList.remove("hidden");
+        iconDiv.textContent = componentInfo[type].icon;
+        nameDiv.textContent = componentInfo[type].name;
+        descDiv.textContent = componentInfo[type].desc;
+      }
+
+      // Colocar componente en zona
+      function placeComponent(targetZone) {
+        if (!selectedComponent) {
+          alert("⚠️ Primero selecciona un componente de arriba");
+          return;
+        }
+
+        // Verificar si la zona acepta este tipo de componente
+        const isValid = validatePlacement(selectedComponent, targetZone);
+
+        if (!isValid) {
+          alert(
+            "❌ Este componente no va en esta zona. Revisa la descripción."
+          );
+          return;
+        }
+
+        // Verificar si la zona está llena
+        if (componentCounts[targetZone] >= maxCounts[targetZone]) {
+          if (targetZone === "activity" && componentCounts[targetZone] === 2) {
+            alert(
+              "❌ Esta zona ya tiene 2 componentes (Activity y Service). ¡Está completa!"
+            );
+          } else {
+            alert("❌ Esta zona ya está completa. Selecciona otra.");
+          }
+          return;
+        }
+
+        // Crear componente visual
+        const componentDiv = document.createElement("div");
+        componentDiv.className =
+          "bg-gray-700 p-2 rounded-lg flex items-center justify-between text-xs";
+        componentDiv.dataset.type = selectedComponent;
+        componentDiv.innerHTML = `
+        <span>${componentInfo[selectedComponent].icon} ${componentInfo[selectedComponent].name}</span>
+        <button class="text-red-400 ml-2" onclick="removeComponent(this, '${targetZone}', '${selectedComponent}')">×</button>
+      `;
+
+        // Añadir a la zona correcta
+        document.getElementById("slot-" + targetZone).appendChild(componentDiv);
+
+        // Actualizar contador
+        componentCounts[targetZone]++;
+        updateCounters();
+
+        // Limpiar selección
+        selectedComponent = null;
+        document.querySelectorAll(".component-card").forEach((card) => {
+          card.classList.remove("selected");
+        });
+        document.getElementById("selected-info").classList.add("hidden");
+      }
+
+      // Validar si el componente puede ir en esa zona
+      function validatePlacement(component, zone) {
+        if (zone === "manifest") {
+          return component === "manifest";
+        } else if (zone === "activity") {
+          return component === "activity" || component === "service";
+        } else if (zone === "layout") {
+          return component === "layout";
+        } else if (zone === "values") {
+          return component === "values";
+        }
+        return false;
+      }
+
+      // Remover componente
+      function removeComponent(button, zone, componentType) {
+        const componentDiv = button.parentElement;
+        componentDiv.remove();
+
+        // Actualizar contador
+        componentCounts[zone]--;
+        updateCounters();
+      }
+
+      // Actualizar contadores visuales
+      function updateCounters() {
+        Object.keys(componentCounts).forEach((zone) => {
+          const countElement = document.getElementById(
+            "slot-" + zone + "-count"
+          );
+          countElement.textContent = `${componentCounts[zone]}/${maxCounts[zone]}`;
+        });
+      }
+
+      // Verificar respuesta
+      document.getElementById("check-btn").addEventListener("click", () => {
+        const resultDiv = document.getElementById("result");
+
+        // Verificar cada zona
+        const checks = [
+          { zone: "manifest", expected: 1, actual: componentCounts.manifest },
+          { zone: "activity", expected: 2, actual: componentCounts.activity },
+          { zone: "layout", expected: 1, actual: componentCounts.layout },
+          { zone: "values", expected: 1, actual: componentCounts.values },
+        ];
+
+        let allCorrect = true;
+        let score = 0;
+
+        checks.forEach((check) => {
+          const zoneElement = document.getElementById("zone-" + check.zone);
+          if (check.actual === check.expected) {
+            score++;
+            zoneElement.classList.add("correct");
+          } else {
+            allCorrect = false;
+            zoneElement.classList.remove("correct");
+          }
+        });
+
+        // Mostrar resultado
+        resultDiv.classList.remove(
+          "hidden",
+          "bg-red-900/30",
+          "bg-green-900/30"
+        );
+        resultDiv.innerHTML = "";
+
+        if (allCorrect && score === 4) {
+          resultDiv.classList.add(
+            "bg-green-900/30",
+            "border",
+            "border-green-500"
+          );
+          resultDiv.innerHTML = `
+          <div class="text-3xl mb-2">🎉</div>
+          <h3 class="text-lg font-bold text-green-400 mb-1">¡Estructura perfecta!</h3>
+          <p class="text-sm">¡Felicidades! Organizaste correctamente todos los componentes de una app Android.</p>
+          <p class="mt-2 font-bold text-green-300 text-sm">Puntos: 5/5</p>
+          <button onclick="switchTab('learn')" class="mt-3 bg-androidblue hover:bg-green-600 text-white py-2 px-4 rounded-lg text-sm">
+            📚 Seguir aprendiendo
+          </button>
+        `;
+        } else {
+          resultDiv.classList.add("bg-red-900/30", "border", "border-red-500");
+          resultDiv.innerHTML = `
+          <div class="text-3xl mb-2">🤔</div>
+          <h3 class="text-lg font-bold text-red-400 mb-1">¡Casi lo logras!</h3>
+          <p class="text-sm mb-2">Revisa las zonas marcadas en verde (✓ correcto) y rojo (✗ incorrecto).</p>
+          <p class="text-sm font-bold text-amber-300">Componentes colocados: ${score}/4 zonas correctas</p>
+          <button id="retry-btn" class="mt-3 bg-crimson hover:bg-red-700 text-white py-2 px-4 rounded-lg text-sm w-full">
+            Intentar de nuevo
+          </button>
+        `;
+          document
+            .getElementById("retry-btn")
+            .addEventListener("click", resetGame);
+        }
+
+        // Scroll suave al resultado
+        resultDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // Reiniciar juego
+      document.getElementById("reset-btn").addEventListener("click", resetGame);
+
+      function resetGame() {
+        // Limpiar slots
+        ["manifest", "activity", "layout", "values"].forEach((zone) => {
+          document.getElementById("slot-" + zone).innerHTML = "";
+          componentCounts[zone] = 0;
+          document.getElementById("zone-" + zone).classList.remove("correct");
+        });
+
+        // Resetear selección
+        selectedComponent = null;
+        document.querySelectorAll(".component-card").forEach((card) => {
+          card.classList.remove("selected");
+        });
+        document.getElementById("selected-info").classList.add("hidden");
+
+        // Ocultar resultado
+        document.getElementById("result").classList.add("hidden");
+
+        // Actualizar contadores
+        updateCounters();
+      }
+
+      // Inicializar
+      updateCounters();
+    </script>
+  </body>
+</html>
